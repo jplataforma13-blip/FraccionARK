@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FraccionARK Plataforma de aprendizaje</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════
+   DESIGN TOKENS — Verde + Naranja elegante
+   ════════════════════════════════════════ */
+:root{
+  --g900:#0C2212; --g800:#14371E; --g700:#1A4D28; --g600:#1F6132;
+  --g500:#2D8048; --g400:#3DA160; --g300:#6DC48B; --g200:#A8DFB8;
+  --g100:#D6F0DE; --g50:#F0FAF3;
+  --o700:#7A3000; --o600:#A84200; --o500:#D45500; --o400:#F07030;
+  --o300:#F49050; --o200:#F8B888; --o100:#FDE0C8; --o50:#FFF5EE;
+  --bg:#F7FBF8; --surface:#FFFFFF; --s2:#F0FAF3; --s3:#E8F7ED;
+  --text:#0C2212; --muted:#4A6855; --border:#B8D9C3;
+  --gold:#C8860A; --gold-light:#FEF3C7;
+  --shadow-g: 0 4px 24px rgba(29,97,50,.13);
+  --shadow-o: 0 4px 24px rgba(212,85,0,.13);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.7;overflow-x:hidden;}
+
+/* ════════════════════════════════════════
+   SCROLLBAR
+   ════════════════════════════════════════ */
+::-webkit-scrollbar{width:8px;}
+::-webkit-scrollbar-track{background:var(--g100);}
+::-webkit-scrollbar-thumb{background:var(--g400);border-radius:4px;}
+
+/* ════════════════════════════════════════
+   NAVIGATION
+   ════════════════════════════════════════ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:2px solid var(--g200);box-shadow:0 2px 20px rgba(29,97,50,.1);}
+.nav-inner{max-width:1100px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;}
+.nav-logo{display:flex;align-items:center;gap:.6rem;}
+.nav-logo svg{width:36px;height:36px;}
+.nav-brand{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:var(--g700);line-height:1;}
+.nav-brand span{color:var(--o500);}
+.nav-brand small{font-family:'Nunito',sans-serif;font-size:.6rem;font-weight:600;color:var(--muted);display:block;letter-spacing:.06em;}
+.nav-links{display:flex;gap:.3rem;margin-left:auto;flex-wrap:wrap;}
+.nav-link{padding:.38rem .9rem;border-radius:999px;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .2s;border:2px solid transparent;color:var(--muted);background:transparent;}
+.nav-link:hover,.nav-link.active{background:var(--g500);color:#fff;border-color:var(--g500);}
+.score-pill{background:var(--g700);color:#fff;padding:.38rem 1rem;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:500;display:flex;align-items:center;gap:.4rem;white-space:nowrap;}
+.score-pill .pts{color:var(--o300);font-weight:700;}
+
+/* ════════════════════════════════════════
+   HERO / PORTADA
+   ════════════════════════════════════════ */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding-top:80px;background:linear-gradient(155deg,var(--g800) 0%,var(--g600) 45%,var(--g700) 100%);}
+.hero-bg-shapes{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.hero-circle{position:absolute;border-radius:50%;opacity:.08;}
+.hero-content{position:relative;z-index:2;max-width:900px;margin:0 auto;padding:3rem 2rem;display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;}
+@media(max-width:700px){.hero-content{grid-template-columns:1fr;text-align:center;}.hero-svg{display:none;}}
+.hero-text{}
+.hero-tag{display:inline-flex;align-items:center;gap:.5rem;background:rgba(240,112,48,.18);border:1.5px solid var(--o300);color:var(--o200);padding:.3rem .9rem;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.06em;margin-bottom:1.2rem;}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,5vw,4rem);font-weight:900;color:#fff;line-height:1.1;margin-bottom:.5rem;}
+.hero-title .accent{color:var(--o300);}
+.hero-sub{color:var(--g200);font-size:1.05rem;font-weight:600;margin-bottom:2rem;line-height:1.65;}
+.hero-btns{display:flex;gap:.85rem;flex-wrap:wrap;}
+.btn-hero{padding:.75rem 1.8rem;border-radius:12px;font-weight:800;font-size:.9rem;cursor:pointer;transition:all .2s;border:2.5px solid transparent;font-family:'Nunito',sans-serif;}
+.btn-hero.primary{background:var(--o500);color:#fff;border-color:var(--o500);box-shadow:0 4px 16px rgba(212,85,0,.4);}
+.btn-hero.primary:hover{background:var(--o600);transform:translateY(-2px);}
+.btn-hero.secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.4);}
+.btn-hero.secondary:hover{background:rgba(255,255,255,.1);}
+.hero-stats{display:flex;gap:1.5rem;margin-top:2rem;flex-wrap:wrap;}
+.hero-stat{text-align:center;}
+.hero-stat .num{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--o300);font-weight:700;line-height:1;}
+.hero-stat .lbl{font-size:.72rem;color:var(--g200);font-weight:600;margin-top:.1rem;}
+
+/* ════════════════════════════════════════
+   VARK SELECTOR STRIP
+   ════════════════════════════════════════ */
+.vark-strip{background:#059669;padding:1rem 1.5rem;position:sticky;top:68px;z-index:150;border-bottom:2px solid var(--g600);}
+.vark-strip-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;}
+.vark-tab{padding:.45rem 1.1rem;border-radius:10px;font-size:.82rem;font-weight:900;cursor:pointer;transition:all .2s;border:2px solid rgba(255,255,255,.4);color:#10B981;display:flex;align-items:center;gap:.4rem;}
+.vark-tab:hover{background:var(--g700);color:#fff;}
+.vark-tab.v-kin{border-color:transparent;}
+.vark-tab.v-kin.on{background:var(--o500);color:#fff;border-color:var(--o600);box-shadow:0 2px 10px rgba(212,85,0,.3);}
+.vark-tab.v-aud.on{background:var(--g400);color:#fff;border-color:var(--g500);}
+.vark-tab.v-vis.on{background:var(--g500);color:#fff;border-color:var(--g600);}
+.vark-tab.v-lec.on{background:var(--o600);color:#fff;border-color:var(--o700);}
+.vark-badge{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--g300);border:1.5px solid var(--g600);padding:.3rem .8rem;border-radius:8px;}
+
+/* ════════════════════════════════════════
+   MAIN WRAP
+   ════════════════════════════════════════ */
+.main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem;}
+.section{display:none;animation:sectIn .35s ease;}
+.section.on{display:block;}
+@keyframes sectIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ════════════════════════════════════════
+   SHARED COMPONENTS
+   ════════════════════════════════════════ */
+.sec-header{margin-bottom:2rem;}
+.sec-header .eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--o500);margin-bottom:.4rem;}
+.sec-header h2{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3vw,2.5rem);font-weight:900;color:var(--g800);line-height:1.2;}
+.sec-header p{color:var(--muted);font-size:.95rem;margin-top:.5rem;max-width:620px;}
+
+.card{background:var(--surface);border:2px solid var(--border);border-radius:18px;padding:1.4rem 1.5rem;margin-bottom:1.1rem;box-shadow:var(--shadow-g);position:relative;overflow:hidden;}
+.card.orange-accent{border-color:var(--o200);}
+.card-accent{position:absolute;top:0;left:0;right:0;height:5px;border-radius:18px 18px 0 0;}
+.card-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--g800);margin-bottom:.75rem;display:flex;align-items:center;gap:.55rem;}
+.card-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;color:#fff;flex-shrink:0;}
+
+.theory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1rem 0;}
+.theory-item{background:var(--s2);border:2px solid var(--g200);border-radius:14px;padding:1rem 1.1rem;}
+.theory-item h4{font-weight:800;font-size:.9rem;color:var(--g700);margin-bottom:.35rem;}
+.theory-item p{font-size:.83rem;color:var(--muted);line-height:1.65;}
+
+.formula{font-family:'JetBrains Mono',monospace;background:var(--g800);color:var(--g200);border-radius:8px;padding:.45rem .9rem;font-size:.88rem;display:inline-block;margin:.3rem .2rem;}
+.formula.orange{background:var(--o700);color:var(--o100);}
+
+.tip{background:var(--o50);border:2px solid var(--o200);border-radius:12px;padding:.8rem 1rem;display:flex;gap:.65rem;align-items:flex-start;margin:.9rem 0;}
+.tip .ico{font-size:1.1rem;flex-shrink:0;}
+.tip p{font-size:.84rem;font-weight:700;color:var(--o700);line-height:1.65;}
+
+.steps-list{list-style:none;display:flex;flex-direction:column;gap:.55rem;margin:.75rem 0;}
+.steps-list li{display:flex;align-items:flex-start;gap:.7rem;font-size:.88rem;font-weight:600;line-height:1.65;}
+.step-n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:#fff;flex-shrink:0;background:var(--g500);}
+.step-n.ok{background:var(--g400);}
+.step-n.err{background:#DC2626;}
+
+/* ════════════════════════════════════════
+   ACTIVITY / QUIZ COMPONENTS
+   ════════════════════════════════════════ */
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.85rem 0;}
+.opt{padding:.72rem 1rem;border-radius:12px;border:2.5px solid var(--border);cursor:pointer;font-size:.88rem;font-weight:700;transition:all .18s;background:#fff;color:var(--text);}
+.opt:hover{border-color:var(--g400);background:var(--g50);transform:translateY(-2px);box-shadow:var(--shadow-g);}
+.opt.correct{border-color:var(--g400);background:var(--g100);color:var(--g700);}
+.opt.wrong{border-color:#DC2626;background:#FEE2E2;color:#991B1B;}
+
+.feedback{padding:.7rem 1rem;border-radius:12px;font-size:.88rem;font-weight:700;margin-top:.75rem;display:none;align-items:center;gap:.55rem;}
+.feedback.ok{background:var(--g100);border:2px solid var(--g300);color:var(--g700);}
+.feedback.err{background:#FEE2E2;border:2px solid #FCA5A5;color:#991B1B;}
+.feedback.show{display:flex;}
+
+/* ════════════════════════════════════════
+   DRAG & DROP
+   ════════════════════════════════════════ */
+.dz{display:flex;gap:.5rem;flex-wrap:wrap;min-height:54px;padding:.6rem;border:2.5px dashed var(--g300);border-radius:14px;background:var(--s2);}
+.dz.target-zone{border-color:var(--o300);background:var(--o50);}
+.dchip{padding:.42rem .95rem;border-radius:999px;border:2.5px solid var(--g500);cursor:grab;font-family:'JetBrains Mono',monospace;font-size:.88rem;background:var(--g100);color:var(--g800);user-select:none;font-weight:700;transition:all .15s;}
+.dchip:hover{transform:scale(1.07);box-shadow:var(--shadow-g);}
+.dchip:active{cursor:grabbing;opacity:.7;}
+
+/* ════════════════════════════════════════
+   PIZZA / SLIDERS
+   ════════════════════════════════════════ */
+.pizza-container{display:flex;flex-direction:column;align-items:center;gap:.9rem;}
+.pizza-label{font-family:'JetBrains Mono',monospace;font-size:.95rem;color:var(--g700);background:var(--g100);padding:.4rem 1.2rem;border-radius:999px;border:2px solid var(--g300);font-weight:700;}
+.slider-row{display:flex;align-items:center;gap:.85rem;margin:.5rem 0;}
+.slider-row label{font-size:.84rem;color:var(--muted);font-weight:700;min-width:90px;}
+input[type=range]{flex:1;accent-color:var(--g500);cursor:pointer;}
+.slider-val{font-family:'JetBrains Mono',monospace;font-size:.95rem;font-weight:700;color:var(--g600);min-width:32px;text-align:center;}
+
+/* ════════════════════════════════════════
+   FRAC DISPLAY
+   ════════════════════════════════════════ */
+.frac-big{text-align:center;font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--g700);background:var(--g100);padding:.4rem 2.5rem;border-radius:999px;margin-top:.65rem;border:2px solid var(--g300);display:inline-block;letter-spacing:.03em;}
+.frac-row{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;justify-content:center;margin:.85rem 0;}
+.frac-wrap{display:flex;flex-direction:column;align-items:center;gap:.45rem;}
+.frac-lbl{font-family:'JetBrains Mono',monospace;font-size:.88rem;color:var(--muted);font-weight:600;}
+
+/* ════════════════════════════════════════
+   TIMER BAR
+   ════════════════════════════════════════ */
+.tbar-wrap{height:10px;background:var(--g100);border-radius:999px;overflow:hidden;margin:.75rem 0;}
+.tbar-fill{height:100%;border-radius:999px;transition:width .1s linear,background .5s;}
+
+/* ════════════════════════════════════════
+   KARAOKE
+   ════════════════════════════════════════ */
+.k-step{padding:.55rem .95rem;border-radius:10px;margin:.28rem 0;font-size:.89rem;font-weight:700;transition:all .3s;border-left:4px solid transparent;}
+.k-step.on{background:var(--s3);border-left-color:var(--g500);color:var(--g800);}
+
+/* ════════════════════════════════════════
+   BLANK INPUTS
+   ════════════════════════════════════════ */
+input.blank{border:none;border-bottom:3px solid var(--o400);background:transparent;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.9rem;width:54px;text-align:center;outline:none;padding:.1rem;font-weight:700;}
+input.blank:focus{border-color:var(--g500);}
+input.blank.ok{border-color:var(--g400);color:var(--g600);}
+input.blank.err{border-color:#DC2626;color:#991B1B;}
+
+/* ════════════════════════════════════════
+   TABLE
+   ════════════════════════════════════════ */
+.ftable{width:100%;border-collapse:collapse;font-size:.86rem;margin:.85rem 0;}
+.ftable th{background:var(--g700);color:#fff;padding:.55rem .85rem;text-align:left;font-weight:700;}
+.ftable th:first-child{border-radius:10px 0 0 0;}
+.ftable th:last-child{border-radius:0 10px 0 0;}
+.ftable td{padding:.5rem .85rem;border-bottom:1.5px solid var(--g100);font-weight:600;}
+.ftable tr:last-child td{border-bottom:none;}
+.ftable tr:nth-child(even) td{background:var(--s2);}
+.ftable td.hi{color:var(--g600);font-weight:800;}
+
+/* ════════════════════════════════════════
+   PROGRESS / SCORE PANEL
+   ════════════════════════════════════════ */
+.score-panel{background:var(--g800);border-radius:16px;padding:1.2rem 1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.score-panel .sp-item{text-align:center;}
+.score-panel .sp-num{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:900;color:var(--o300);line-height:1;}
+.score-panel .sp-lbl{font-size:.72rem;color:var(--g300);font-weight:600;margin-top:.15rem;}
+
+/* ════════════════════════════════════════
+   QUIZ SECTION
+   ════════════════════════════════════════ */
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem;}
+.quiz-progress{font-size:.82rem;font-weight:700;color:var(--muted);}
+.quiz-bar-wrap{height:7px;background:var(--g100);border-radius:999px;overflow:hidden;flex:1;margin:0 .85rem;}
+.quiz-bar{height:100%;background:var(--g400);border-radius:999px;transition:width .4s;}
+
+/* ════════════════════════════════════════
+   SPEECH BOX
+   ════════════════════════════════════════ */
+.sbox{background:var(--s2);border:2.5px solid var(--g200);border-radius:14px;padding:1rem 1.1rem 1rem 1.7rem;font-size:.95rem;line-height:1.78;font-weight:600;color:var(--g800);position:relative;margin:.85rem 0;}
+.sbox::before{content:'\201C';font-family:'Playfair Display',serif;font-size:4rem;color:var(--g200);position:absolute;top:-12px;left:8px;line-height:1;}
+
+/* ════════════════════════════════════════
+   BUTTONS
+   ════════════════════════════════════════ */
+.btn{padding:.52rem 1.2rem;border-radius:999px;border:2.5px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-size:.84rem;font-weight:800;transition:all .18s;font-family:'Nunito',sans-serif;}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-g);}
+.btn:active{transform:scale(.97);}
+.btn-g{background:var(--g500);border-color:var(--g500);color:#fff;box-shadow:0 3px 10px rgba(45,128,72,.3);}
+.btn-g:hover{background:var(--g600);}
+.btn-o{background:var(--o500);border-color:var(--o500);color:#fff;box-shadow:0 3px 10px rgba(212,85,0,.3);}
+.btn-o:hover{background:var(--o600);}
+.btn-dk{background:var(--g800);border-color:var(--g800);color:#fff;}
+.btn-row{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.9rem;}
+
+/* ════════════════════════════════════════
+   GLOSSARY
+   ════════════════════════════════════════ */
+.glos-item{border-bottom:2px solid var(--g100);padding:.85rem 0;}
+.glos-item:last-child{border-bottom:none;}
+.glos-term{font-weight:800;font-size:.93rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:var(--g800);}
+.glos-term:hover{color:var(--o500);}
+.glos-arr{font-size:.9rem;transition:transform .25s;color:var(--g400);}
+.glos-def{font-size:.84rem;color:var(--muted);margin-top:.45rem;display:none;line-height:1.7;font-weight:600;}
+.glos-def.on{display:block;}
+.glos-ex{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--g600);margin-top:.35rem;background:var(--s2);padding:.3rem .7rem;border-radius:8px;display:inline-block;border:1.5px solid var(--g200);}
+
+/* ════════════════════════════════════════
+   BADGES & CHIPS
+   ════════════════════════════════════════ */
+.chip{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .72rem;border-radius:999px;font-size:.72rem;font-weight:800;border:1.5px solid;margin:.2rem;}
+.chip-g{background:var(--g100);color:var(--g700);border-color:var(--g300);}
+.chip-o{background:var(--o100);color:var(--o700);border-color:var(--o200);}
+
+/* ════════════════════════════════════════
+   SECTION DIVIDER DECO
+   ════════════════════════════════════════ */
+.deco-line{height:3px;border-radius:999px;margin:2rem 0;background:linear-gradient(90deg,var(--g300),var(--o300),var(--g300));}
+
+/* ════════════════════════════════════════
+   FOOTER
+   ════════════════════════════════════════ */
+.footer{background:var(--g800);color:var(--g300);text-align:center;padding:2rem 1.5rem;margin-top:3rem;font-size:.83rem;font-weight:600;}
+.footer .foot-logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:#fff;margin-bottom:.4rem;}
+.footer .foot-logo span{color:var(--o300);}
+
+/* ════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════ */
+@media(max-width:640px){
+  .opts-grid{grid-template-columns:1fr;}
+  .theory-grid{grid-template-columns:1fr;}
+  .nav-links{gap:.2rem;}
+  .nav-link{padding:.3rem .6rem;font-size:.72rem;}
+  .hero-stats{gap:1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <!-- LOGO SVG -->
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="40" height="40" rx="10" fill="#1A4D28"/>
+        <text x="7" y="17" font-family="Georgia,serif" font-size="11" font-weight="900" fill="#F07030">3</text>
+        <line x1="7" y1="20" x2="33" y2="20" stroke="#6DC48B" stroke-width="2" stroke-linecap="round"/>
+        <text x="10" y="33" font-family="Georgia,serif" font-size="11" font-weight="900" fill="#A8DFB8">4</text>
+        <circle cx="32" cy="10" r="5" fill="#F07030" opacity=".9"/>
+        <text x="29" y="14" font-family="Georgia,serif" font-size="7" font-weight="900" fill="#fff">∞</text>
+      </svg>
+      <div class="nav-brand">Fracción<span>ARK</span><small>Aprende fracciones a tu manera</small></div>
+    </div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="scrollHero()">Inicio</button>
+      <button class="nav-link active" onclick="goMod('kinestesico')">Kinestésico</button>
+      <button class="nav-link" onclick="goMod('auditivo')">Auditivo</button>
+      <button class="nav-link" onclick="goMod('visual')">Visual</button>
+      <button class="nav-link" onclick="goMod('lector')">Lector</button>
+      <button class="nav-link" onclick="goMod('quiz')">Quiz Final</button>
+    </div>
+    <div class="score-pill">⭐ <span class="pts" id="pts-nav">0</span> pts</div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-bg-shapes">
+    <div class="hero-circle" style="width:500px;height:500px;background:#3DA160;top:-150px;right:-100px;"></div>
+    <div class="hero-circle" style="width:300px;height:300px;background:#F07030;bottom:-80px;left:-60px;"></div>
+    <div class="hero-circle" style="width:200px;height:200px;background:#6DC48B;bottom:20%;right:15%;"></div>
+    <!-- Decorative fraction SVGs -->
+    <svg style="position:absolute;top:15%;left:5%;opacity:.06;" width="120" height="120" viewBox="0 0 120 120">
+      <text x="10" y="55" font-family="Georgia" font-size="60" fill="#fff" font-weight="900">3</text>
+      <line x1="5" y1="68" x2="115" y2="68" stroke="#fff" stroke-width="5"/>
+      <text x="20" y="110" font-family="Georgia" font-size="60" fill="#fff" font-weight="900">4</text>
+    </svg>
+    <svg style="position:absolute;bottom:10%;right:8%;opacity:.07;" width="100" height="100" viewBox="0 0 100 100">
+      <text x="15" y="45" font-family="Georgia" font-size="50" fill="#fff" font-weight="900">7</text>
+      <line x1="5" y1="55" x2="95" y2="55" stroke="#fff" stroke-width="4"/>
+      <text x="22" y="95" font-family="Georgia" font-size="50" fill="#fff" font-weight="900">8</text>
+    </svg>
+  </div>
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-tag">✦ MÉTODO VARK · GRADO 11°</div>
+      <h1 class="hero-title">Aprende<br>Fracciones<br><span class="accent">a tu manera</span></h1>
+      <p class="hero-sub">Plataforma de aprendizaje adaptativa con actividades visuales, auditivas, kinestésicas y de lectura para dominar las fracciones.</p>
+      <div class="hero-btns">
+        <button class="btn-hero primary" onclick="goMod('kinestesico')">Comenzar ahora</button>
+        <button class="btn-hero secondary" onclick="goMod('quiz')">Ir al Quiz</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">4</div><div class="lbl">Módulos VARK</div></div>
+        <div class="hero-stat"><div class="num">40+</div><div class="lbl">Actividades</div></div>
+        <div class="hero-stat"><div class="num">20</div><div class="lbl">Preguntas quiz</div></div>
+      </div>
+    </div>
+    <!-- HERO SVG ILLUSTRATION -->
+    <div class="hero-svg">
+      <svg width="360" height="360" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Main circle -->
+        <circle cx="180" cy="180" r="150" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.15)" stroke-width="2"/>
+        <!-- Pizza fractions -->
+        <path d="M180,180 L180,40 A140,140 0 0,1 301,110 Z" fill="#F07030" opacity=".9"/>
+        <path d="M180,180 L301,110 A140,140 0 0,1 301,250 Z" fill="#F49050" opacity=".85"/>
+        <path d="M180,180 L301,250 A140,140 0 0,1 180,320 Z" fill="#3DA160" opacity=".9"/>
+        <path d="M180,180 L180,320 A140,140 0 0,1 59,250 Z" fill="#2D8048" opacity=".85"/>
+        <path d="M180,180 L59,250 A140,140 0 0,1 59,110 Z" fill="#1F6132" opacity=".9"/>
+        <path d="M180,180 L59,110 A140,140 0 0,1 180,40 Z" fill="#6DC48B" opacity=".8"/>
+        <!-- Lines -->
+        <line x1="180" y1="180" x2="180" y2="40" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+        <line x1="180" y1="180" x2="301" y2="110" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+        <line x1="180" y1="180" x2="301" y2="250" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+        <line x1="180" y1="180" x2="180" y2="320" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+        <line x1="180" y1="180" x2="59" y2="250" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+        <line x1="180" y1="180" x2="59" y2="110" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+        <!-- Center -->
+        <circle cx="180" cy="180" r="28" fill="#0C2212"/>
+        <text x="180" y="175" text-anchor="middle" font-family="Georgia,serif" font-size="16" font-weight="900" fill="#F07030">1</text>
+        <line x1="164" y1="180" x2="196" y2="180" stroke="#6DC48B" stroke-width="2"/>
+        <text x="180" y="196" text-anchor="middle" font-family="Georgia,serif" font-size="16" font-weight="900" fill="#A8DFB8">6</text>
+        <!-- Labels -->
+        <text x="250" y="85" font-family="Georgia" font-size="20" font-weight="900" fill="rgba(255,255,255,.9)">1/6</text>
+        <text x="310" y="185" font-family="Georgia" font-size="20" font-weight="900" fill="rgba(255,255,255,.9)">1/6</text>
+        <text x="240" y="305" font-family="Georgia" font-size="20" font-weight="900" fill="rgba(255,255,255,.9)">1/6</text>
+        <text x="80" y="305" font-family="Georgia" font-size="20" font-weight="900" fill="rgba(255,255,255,.9)">1/6</text>
+        <text x="18" y="185" font-family="Georgia" font-size="20" font-weight="900" fill="rgba(255,255,255,.9)">1/6</text>
+        <text x="90" y="85" font-family="Georgia" font-size="20" font-weight="900" fill="rgba(255,255,255,.9)">1/6</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     VARK STRIP
+══════════════════════════════════════ -->
+<div class="vark-strip">
+  <div class="vark-strip-inner">
+    <span style="font-size:.75rem;color:#fff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;">Módulos VARK:</span>
+    <button class="vark-tab v-kin on" onclick="goMod('kinestesico')">Kinestésico</button>
+    <button class="vark-tab v-aud" onclick="goMod('auditivo')">Auditivo</button>
+    <button class="vark-tab v-vis" onclick="goMod('visual')">Visual</button>
+    <button class="vark-tab v-lec" onclick="goMod('lector')">Lector</button>
+    <button class="vark-tab" onclick="goMod('quiz')" style="background:#F59E0B;color:#fff;border-color:#D97706;">📝 Quiz Final</button>
+    <div class="vark-badge" id="pts-strip">⭐ 0 pts</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════ -->
+<div class="main">
+
+<!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+     MÓDULO KINESTÉSICO
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+<div class="section on" id="sec-kinestesico">
+  <div class="score-panel">
+    <div class="sp-item"><div class="sp-num" id="kpts">0</div><div class="sp-lbl">Puntos módulo</div></div>
+    <div class="sp-item"><div class="sp-num">3</div><div class="sp-lbl">Actividades</div></div>
+    <div class="sp-item"><div class="sp-num" id="kact">0</div><div class="sp-lbl">Completadas</div></div>
+    <div class="sp-item"><div class="sp-num" id="kpct">0%</div><div class="sp-lbl">Progreso</div></div>
+  </div>
+
+  <div class="sec-header">
+    <div class="eyebrow">Módulo 1 · Estilo dominante del grupo</div>
+    <h2>Aprender haciendo </h2>
+    <p>Las actividades kinestésicas son las que más conectan con tu grupo. Toca, mueve y experimenta directamente con las fracciones.</p>
+    <div style="margin-top:.6rem;">
+      <span class="chip chip-g">Laboratorio</span>
+      <span class="chip chip-g">Drag & Drop</span>
+      <span class="chip chip-o">Reto cronometrado</span>
+    </div>
+  </div>
+
+  <!-- TEORÍA -->
+  <div class="card">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--g500),var(--o400));"></div>
+    <div class="card-title" style="color:var(--g700);">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Teoría — Fracciones en contextos reales
+    </div>
+    <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;font-weight:600;">Las fracciones están en tu vida cotidiana. Aprender desde situaciones concretas las hace mucho más fáciles de entender.</p>
+
+    <!-- SVG Illustrations of real contexts -->
+    <div class="theory-grid">
+      <div class="theory-item" style="display:flex;flex-direction:column;align-items:center;gap:.5rem;">
+        <svg width="70" height="70" viewBox="0 0 70 70">
+          <circle cx="35" cy="35" r="32" fill="#FDE0C8" stroke="#F07030" stroke-width="2.5"/>
+          <path d="M35,35 L35,3 A32,32 0 0,1 60.7,19 Z" fill="#F07030" opacity=".9"/>
+          <path d="M35,35 L60.7,19 A32,32 0 0,1 60.7,51 Z" fill="#F49050" opacity=".9"/>
+          <path d="M35,35 L60.7,51 A32,32 0 0,1 35,67 Z" fill="#F07030" opacity=".85"/>
+          <path d="M35,35 L35,67 A32,32 0 0,1 9.3,51 Z" fill="#FDE0C8" stroke="#F07030" stroke-width="1.5"/>
+          <line x1="35" y1="3" x2="35" y2="67" stroke="#fff" stroke-width="1.5"/>
+          <line x1="9.3" y1="19" x2="60.7" y2="51" stroke="#fff" stroke-width="1.5"/>
+          <line x1="9.3" y1="51" x2="60.7" y2="19" stroke="#fff" stroke-width="1.5"/>
+        </svg>
+        <h4 style="color:var(--g700);text-align:center;">Pizza</h4>
+        <p style="font-size:.8rem;text-align:center;">3 de 4 trozos = <strong>3/4</strong> de la pizza</p>
+      </div>
+      <div class="theory-item" style="display:flex;flex-direction:column;align-items:center;gap:.5rem;">
+        <svg width="70" height="70" viewBox="0 0 70 70">
+          <rect x="5" y="20" width="60" height="30" rx="6" fill="#A8DFB8" stroke="#2D8048" stroke-width="2.5"/>
+          <rect x="5" y="20" width="45" height="30" rx="6" fill="#3DA160"/>
+          <line x1="35" y1="20" x2="35" y2="50" stroke="rgba(255,255,255,.6)" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <line x1="20" y1="20" x2="20" y2="50" stroke="rgba(255,255,255,.6)" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <line x1="50" y1="20" x2="50" y2="50" stroke="rgba(255,255,255,.6)" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <text x="35" y="40" text-anchor="middle" font-family="Georgia" font-size="11" fill="#fff" font-weight="900">3/4</text>
+        </svg>
+        <h4 style="color:var(--g700);text-align:center;">Chocolate</h4>
+        <p style="font-size:.8rem;text-align:center;">3 de 4 barras = <strong>3/4</strong> del total</p>
+      </div>
+      <div class="theory-item" style="display:flex;flex-direction:column;align-items:center;gap:.5rem;">
+        <svg width="70" height="70" viewBox="0 0 70 70">
+          <rect x="15" y="8" width="40" height="54" rx="4" fill="#A8DFB8" stroke="#2D8048" stroke-width="2.5"/>
+          <rect x="15" y="35" width="40" height="27" rx="4" fill="#3DA160"/>
+          <text x="35" y="52" text-anchor="middle" font-family="Georgia" font-size="10" fill="#fff" font-weight="900">2/3</text>
+          <line x1="15" y1="35" x2="55" y2="35" stroke="rgba(255,255,255,.6)" stroke-width="1.5"/>
+          <line x1="15" y1="26" x2="55" y2="26" stroke="rgba(255,255,255,.4)" stroke-width="1" stroke-dasharray="2,2"/>
+        </svg>
+        <h4 style="color:var(--g700);text-align:center;">Vaso</h4>
+        <p style="font-size:.8rem;text-align:center;">Lleno a <strong>2/3</strong> de su capacidad</p>
+      </div>
+      <div class="theory-item" style="display:flex;flex-direction:column;align-items:center;gap:.5rem;">
+        <svg width="70" height="70" viewBox="0 0 70 70">
+          <line x1="5" y1="35" x2="65" y2="35" stroke="#B8D9C3" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="65,30 70,35 65,40" fill="#2D8048"/>
+          <line x1="5" y1="28" x2="5" y2="42" stroke="#2D8048" stroke-width="2.5"/>
+          <line x1="35" y1="30" x2="35" y2="40" stroke="#2D8048" stroke-width="2"/>
+          <line x1="65" y1="28" x2="65" y2="42" stroke="#2D8048" stroke-width="2.5"/>
+          <circle cx="22" cy="35" r="5" fill="#F07030"/>
+          <text x="22" y="26" text-anchor="middle" font-family="Georgia" font-size="9" fill="#2D8048" font-weight="700">1/4</text>
+          <circle cx="35" cy="35" r="5" fill="#3DA160"/>
+          <text x="35" y="26" text-anchor="middle" font-family="Georgia" font-size="9" fill="#2D8048" font-weight="700">1/2</text>
+          <circle cx="52" cy="35" r="5" fill="#F07030"/>
+          <text x="52" y="26" text-anchor="middle" font-family="Georgia" font-size="9" fill="#2D8048" font-weight="700">3/4</text>
+        </svg>
+        <h4 style="color:var(--g700);text-align:center;">📏 Recta</h4>
+        <p style="font-size:.8rem;text-align:center;">Fracciones como puntos en la recta numérica</p>
+      </div>
+    </div>
+
+    <table class="ftable">
+      <tr><th>Operación</th><th>Regla principal</th><th>Ejemplo</th><th>Resultado</th></tr>
+      <tr><td>➕  Suma (= den.)</td><td>Sumar numeradores</td><td>2/7 + 3/7</td><td class="hi">5/7</td></tr>
+      <tr><td>➕  Suma (≠ den.)</td><td>MCM (Mínimo Común Múltiplo)→ convertir → sumar</td><td>1/3 + 1/4</td><td class="hi">7/12</td></tr>
+      <tr><td>➖  Resta</td><td>MCM (Mínimo Común Múltiplo)→ convertir → restar</td><td>5/6 − 1/4</td><td class="hi">7/12</td></tr>
+      <tr><td>✖  Multiplicación</td><td>Num × Num / Den × Den</td><td>2/3 × 3/4</td><td class="hi">1/2</td></tr>
+      <tr><td>➗  División</td><td>Primera × inverso de 2ª</td><td>3/4 ÷ 3/8</td><td class="hi">2</td></tr>
+    </table>
+    <div class="tip">
+      <span class="ico">💡</span>
+      <p>Para comparar fracciones distintas, conviértelas al mismo denominador usando el MCM (Mínimo común múltiplo), luego compara los numeradores. Mayor numerador = fracción mayor.</p>
+    </div>
+  </div>
+
+  <!-- ACTIVIDAD 1: PIZZA -->
+  <div class="card orange-accent">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--o400),var(--o300));"></div>
+    <div class="card-title"><span class="card-num" style="background:var(--o500);">1</span>Laboratorio de pizza </div>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:.85rem;font-weight:600;">Ajusta las porciones con el deslizador y haz clic en los trozos para "comerlos". Observa la fracción que representa lo que comiste.</p>
+    <div class="pizza-container">
+      <svg id="psvg" width="210" height="210" viewBox="-105 -105 210 210" style="cursor:pointer;filter:drop-shadow(0 6px 14px rgba(12,34,18,.18));"></svg>
+      <div class="pizza-label" id="pinfo">🍕 Porciones: 8 · Comidas: 0 · Fracción: 0/8</div>
+    </div>
+    <div class="slider-row" style="margin-top:1rem;">
+      <label>Porciones</label>
+      <input type="range" min="2" max="12" value="8" id="pslices" oninput="buildPizza()">
+      <span class="slider-val" id="pslv">8</span>
+    </div>
+    <div class="btn-row"><button class="btn" onclick="buildPizza()">↺ Nueva pizza</button></div>
+  </div>
+
+  <!-- ACTIVIDAD 2: DRAG & DROP -->
+  <div class="card">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--g400),var(--g300));"></div>
+    <div class="card-title"><span class="card-num" style="background:var(--g500);">2</span>Ordena las fracciones 🃏</div>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:.85rem;font-weight:600;">Arrastra las tarjetas verdes al área naranja en orden de <strong>menor → mayor</strong>. Convierte a decimal si necesitas comparar.</p>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:.4rem;font-weight:700;">📦 Disponibles:</p>
+    <div class="dz" id="srcz"></div>
+    <p style="font-size:.8rem;color:var(--muted);margin:.75rem 0 .4rem;font-weight:700;">Tu orden (de menor a mayor):</p>
+    <div class="dz target-zone" id="tgtz" style="min-height:58px;"></div>
+    <div class="feedback" id="ordfb"></div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="checkOrder()">Verificar orden ✓</button>
+      <button class="btn" onclick="resetOrder()">↺ Nuevo conjunto</button>
+    </div>
+  </div>
+
+  <!-- ACTIVIDAD 3: RETO CRONOMETRADO -->
+  <div class="card">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--o500),var(--g500));"></div>
+    <div class="card-title"><span class="card-num" style="background:var(--g800);">3</span>Reto cronometrado ⏱️</div>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:.85rem;font-weight:600;">5 operaciones con fracciones · 90 segundos · Responde rápido y gana más puntos.</p>
+    <div class="tbar-wrap"><div class="tbar-fill" id="tbar" style="width:100%;background:var(--g400);"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:.85rem;font-weight:800;margin-bottom:.85rem;">
+      <span style="color:var(--muted);">⏱ <span id="tdisp" style="color:var(--g600);font-family:'JetBrains Mono',monospace;font-size:.95rem;">90s</span></span>
+      <span style="color:var(--muted);">✔ <span id="rsc" style="color:var(--o500);font-family:'JetBrains Mono',monospace;font-size:.95rem;">0</span>/5</span>
+    </div>
+    <div id="rq" style="font-family:'Playfair Display',serif;font-size:1.4rem;text-align:center;margin:.75rem 0;min-height:40px;color:var(--g800);font-weight:700;"></div>
+    <div class="opts-grid" id="ropts"></div>
+    <div class="feedback" id="rfb"></div>
+    <div class="btn-row"><button class="btn btn-g" id="rbtn" onclick="startReto()">▶ ¡Comenzar reto!</button></div>
+  </div>
+</div><!-- /kinestesico -->
+
+
+<!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+     MÓDULO AUDITIVO
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+<div class="section" id="sec-auditivo">
+  <div class="sec-header">
+    <div class="eyebrow">Módulo 2 · Segundo estilo más fuerte</div>
+    <h2>Aprende escuchando </h2>
+    <p>Escucha los problemas en voz alta, sigue el karaoke de pasos y practica el dictado de fracciones.</p>
+    <div style="margin-top:.6rem;">
+      <span class="chip chip-g">🔊 Speech API</span>
+      <span class="chip chip-g">Karaoke 🎵 </span>
+      <span class="chip chip-o">✍️ Dictado</span>
+    </div>
+  </div>
+
+  <!-- TEORÍA AUDITIVO -->
+  <div class="card">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--g400),var(--g200));"></div>
+    <div class="card-title" style="color:var(--g700);">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+      Teoría — Operaciones con fracciones paso a paso
+    </div>
+
+    <div class="theory-grid">
+      <div class="theory-item">
+        <h4 style="color:var(--g700);">➕ Suma con mismo denominador</h4>
+        <p>Solo sumas los numeradores. El denominador no cambia.</p>
+        <div class="formula">2/9 + 4/9 = 6/9 = 2/3</div>
+      </div>
+      <div class="theory-item">
+        <h4 style="color:var(--g700);">➕ Suma con distinto denominador</h4>
+        <p>Busca el MCM, convierte ambas fracciones, luego suma.</p>
+        <div class="formula">1/4 + 1/3 = 3/12 + 4/12 = 7/12</div>
+      </div>
+      <div class="theory-item">
+        <h4 style="color:var(--g700);">✖ Multiplicación de fracciones</h4>
+        <p>Multiplica numerador × numerador y denominador × denominador.</p>
+        <div class="formula">3/5 × 2/7 = 6/35</div>
+      </div>
+      <div class="theory-item">
+        <h4 style="color:var(--g700);">➗ División de fracciones</h4>
+        <p>Multiplica la primera por el <em>inverso</em> de la segunda fracción.</p>
+        <div class="formula">2/3 ÷ 4/5 = 2/3 × 5/4 = 10/12 = 5/6</div>
+      </div>
+    </div>
+
+    <!-- Step diagram suma -->
+    <div style="background:var(--s2);border:2px solid var(--g200);border-radius:14px;padding:1rem;margin-top:1rem;">
+      <div style="font-size:.85rem;font-weight:800;color:var(--g700);margin-bottom:.8rem;"> Suma 2/3 + 1/4 — paso a paso</div>
+      <ul class="steps-list">
+        <li><span class="step-n">1</span><span>Denominadores distintos: <strong>3</strong> y <strong>4</strong></span></li>
+        <li><span class="step-n">2</span><span>MCM(3,4) = <strong>12</strong> → nuevo denominador</span></li>
+        <li><span class="step-n">3</span><span>2/3 → mult. ×4 → <strong>8/12</strong></span></li>
+        <li><span class="step-n">4</span><span>1/4 → mult. ×3 → <strong>3/12</strong></span></li>
+        <li><span class="step-n">5</span><span>8 + 3 = <strong>11</strong> / 12</span></li>
+        <li><span class="step-n ok">✓</span><span>Resultado: <strong>11/12</strong> (ya irreducible)</span></li>
+      </ul>
+    </div>
+    <div class="tip">
+      <span class="ico">🎧</span>
+      <p>Escuchar los problemas en voz alta activa una forma diferente de procesamiento. Usa el botón 🔊 y repite en voz alta antes de responder.</p>
+    </div>
+  </div>
+
+  <!-- ACTIVIDAD 1: ESCUCHAR -->
+  <div class="card orange-accent">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--g500),var(--o400));"></div>
+    <div class="card-title"><span class="card-num" style="background:var(--g500);">1</span>Escucha y responde 🔊</div>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:.5rem;font-weight:600;">Haz clic en 🔊 para escuchar el enunciado, luego selecciona la respuesta correcta.</p>
+    <div class="sbox" id="spbox"></div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="speakProblem()">🔊 Escuchar</button>
+      <button class="btn" onclick="nextSpeech()">Siguiente →</button>
+    </div>
+    <div class="opts-grid" id="spopts" style="margin-top:.85rem;"></div>
+    <div class="feedback" id="spfb"></div>
+    <div style="font-size:.8rem;color:var(--muted);margin-top:.55rem;font-weight:700;">Problema <span id="spn">1</span>/5</div>
+  </div>
+
+  <!-- ACTIVIDAD 2: KARAOKE -->
+  <div class="card">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--g300),var(--g200));"></div>
+    <div class="card-title"><span class="card-num" style="background:var(--g600);">2</span>Karaoke de pasos 🎵</div>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:.85rem;font-weight:600;">Presiona ▶ para que se lea y resalte cada paso del procedimiento en voz alta.</p>
+    <div id="ksteps"></div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="karaokeNext()">▶ Leer siguiente paso</button>
+      <button class="btn" onclick="karaokeReset()">↺ Reiniciar</button>
+    </div>
+  </div>
+
+  <!-- ACTIVIDAD 3: DICTADO -->
+  <div class="card">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--o400),var(--o300));"></div>
+    <div class="card-title"><span class="card-num" style="background:var(--o500);">3</span>Dictado de fracciones ✍️</div>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:.85rem;font-weight:600;">Escucha la fracción dictada y escríbela en formato <code style="background:var(--s2);padding:.15rem .4rem;border-radius:6px;font-family:'JetBrains Mono',monospace;">numerador/denominador</code></p>
+    <div class="btn-row" style="margin-bottom:.85rem;">
+      <button class="btn btn-g" onclick="speakDictado()">🔊 Escuchar fracción</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;">
+      <input id="dictin" type="text" placeholder="ej. 3/4" style="padding:.55rem 1rem;background:var(--s2);border:2.5px solid var(--g300);border-radius:12px;color:var(--g800);font-family:'JetBrains Mono',monospace;font-size:.98rem;width:120px;font-weight:700;outline:none;">
+      <button class="btn btn-o" onclick="checkDictado()">Verificar ✓</button>
+    </div>
+    <div class="feedback" id="dictfb"></div>
+    <div style="font-size:.8rem;color:var(--muted);margin-top:.55rem;font-weight:700;">Fracción <span id="dictn">1</span>/6</div>
+  </div>
+</div><!-- /auditivo -->
+
+
+<!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+     MÓDULO VISUAL
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+<div class="section" id="sec-visual">
+  <div class="sec-header">
+    <div class="eyebrow">Módulo 3 · Refuerzo visual</div>
+    <h2>Ver para entender </h2>
+    <p>Construye y compara fracciones visualmente. Cada figura te ayuda a entender el concepto de manera concreta.</p>
+  </div>
+
+  <!-- TEORÍA VISUAL -->
+  <div class="card">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--g600),var(--g300));"></div>
+    <div class="card-title" style="color:var(--g700);">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><eye/><circle cx="12" cy="12" r="3"/><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/></svg>
+      Teoría — Representaciones visuales de fracciones
+    </div>
+
+    <!-- Number line SVG -->
+    <div style="background:var(--s2);border:2px solid var(--g200);border-radius:14px;padding:1.1rem;margin-bottom:1rem;">
+      <div style="font-size:.85rem;font-weight:800;color:var(--g700);margin-bottom:.85rem;">📏 Recta numérica de fracciones</div>
+      <svg width="100%" height="80" viewBox="0 0 640 80" style="max-width:600px;display:block;margin:0 auto;">
+        <line x1="20" y1="40" x2="610" y2="40" stroke="#B8D9C3" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="610,34 625,40 610,46" fill="#2D8048"/>
+        <!-- Main ticks -->
+        <line x1="20" y1="32" x2="20" y2="48" stroke="#2D8048" stroke-width="3"/>
+        <line x1="320" y1="32" x2="320" y2="48" stroke="#2D8048" stroke-width="3"/>
+        <line x1="610" y1="32" x2="610" y2="48" stroke="#2D8048" stroke-width="3"/>
+        <!-- Quarter ticks -->
+        <line x1="170" y1="34" x2="170" y2="46" stroke="#6DC48B" stroke-width="2"/>
+        <line x1="470" y1="34" x2="470" y2="46" stroke="#6DC48B" stroke-width="2"/>
+        <!-- Third ticks -->
+        <line x1="207" y1="35" x2="207" y2="45" stroke="#F07030" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <line x1="413" y1="35" x2="413" y2="45" stroke="#F07030" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <!-- Labels 0 -->
+        <text x="20" y="66" text-anchor="middle" font-family="'Nunito',sans-serif" font-size="14" fill="#2D8048" font-weight="800">0</text>
+        <text x="170" y="66" text-anchor="middle" font-family="'Nunito',sans-serif" font-size="13" fill="#2D8048" font-weight="800">1/4</text>
+        <text x="207" y="66" text-anchor="middle" font-family="'Nunito',sans-serif" font-size="12" fill="#F07030" font-weight="800">1/3</text>
+        <text x="320" y="66" text-anchor="middle" font-family="'Nunito',sans-serif" font-size="14" fill="#2D8048" font-weight="800">1/2</text>
+        <text x="413" y="66" text-anchor="middle" font-family="'Nunito',sans-serif" font-size="12" fill="#F07030" font-weight="800">2/3</text>
+        <text x="470" y="66" text-anchor="middle" font-family="'Nunito',sans-serif" font-size="13" fill="#2D8048" font-weight="800">3/4</text>
+        <text x="610" y="66" text-anchor="middle" font-family="'Nunito',sans-serif" font-size="14" fill="#2D8048" font-weight="800">1</text>
+        <!-- Dots -->
+        <circle cx="170" cy="40" r="6" fill="#3DA160"/>
+        <circle cx="207" cy="40" r="6" fill="#F07030"/>
+        <circle cx="320" cy="40" r="7" fill="#1F6132"/>
+        <circle cx="413" cy="40" r="6" fill="#F07030"/>
+        <circle cx="470" cy="40" r="6" fill="#3DA160"/>
+      </svg>
+    </div>
+
+    <div class="theory-grid">
+      <div class="theory-item">
+        <h4 style="color:var(--g700);">🔵 Fracción propia</h4>
+        <p>Numerador &lt; Denominador. Valor menor que 1.</p>
+        <div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.4rem;">
+          <span class="formula" style="font-size:.8rem;padding:.25rem .65rem;">2/5</span>
+          <span class="formula" style="font-size:.8rem;padding:.25rem .65rem;">7/9</span>
+        </div>
+      </div>
+      <div class="theory-item">
+        <h4 style="color:var(--g700);">🔴 Fracción impropia</h4>
+        <p>Numerador ≥ Denominador. Valor mayor o igual a 1.</p>
+        <div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.4rem;">
+          <span class="formula" style="font-size:.8rem;padding:.25rem .65rem;">7/4</span>
+          <span class="formula" style="font-size:.8rem;padding:.25rem .65rem;">5/5</span>
+        </div>
+      </div>
+      <div class="theory-item">
+        <h4 style="color:var(--g700);">🟢 Equivalentes</h4>
+        <p>Misma cantidad representada de forma diferente.</p>
+        <div class="formula" style="font-size:.8rem;padding:.25rem .65rem;">1/2 = 2/4 = 4/8</div>
+      </div>
+      <div class="theory-item">
+        <h4 style="color:var(--g700);">✂️ Simplificación</h4>
+        <p>Dividir num. y den. por su MCD hasta forma irreducible.</p>
+        <div class="formula" style="font-size:.8rem;padding:.25rem .65rem;">6/8 ÷2 = 3/4</div>
+      </div>
+    </div>
+    <div class="tip">
+      <span class="ico">👁</span>
+      <p>Siempre que puedas, dibuja la fracción. Una figura geométrica divida en partes iguales hace inmediatamente visible si una fracción es mayor, menor o equivalente a otra.</p>
+    </div>
+  </div>
+
+  <!-- ACTIVIDAD 1: CONSTRUCTOR -->
+  <div class="card">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--g500),var(--g300));"></div>
+    <div class="card-title"><span class="card-num" style="background:var(--g500);">1</span>✏️ Constructor de fracciones ✏️</div>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:.85rem;font-weight:600;">Mueve los controles y observa cómo se transforma la figura en tiempo real.</p>
+    <div class="slider-row"><label>Numerador</label><input type="range" min="1" max="8" value="3" id="vnum" oninput="updateVisual()"><span class="slider-val" id="vnum-v">3</span></div>
+    <div class="slider-row"><label>Denominador</label><input type="range" min="1" max="8" value="4" id="vden" oninput="updateVisual()"><span class="slider-val" id="vden-v">4</span></div>
+    <div class="frac-row" id="vsvgs"></div>
+    <div style="text-align:center;margin-top:.5rem;">
+      <span class="frac-big" id="vdisp">3/4</span>
+    </div>
+  </div>
+
+  <!-- ACTIVIDAD 2: COMPARADOR -->
+  <div class="card orange-accent">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--o400),var(--o200));"></div>
+    <div class="card-title"><span class="card-num" style="background:var(--o500);">2</span>Comparador ⚖️ — ¿cuál fracción es mayor? ⚖️</div>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:.85rem;font-weight:600;">Observa las dos figuras y selecciona cuál fracción es la más grande.</p>
+    <div id="cdisp" class="frac-row"></div>
+    <div class="opts-grid" id="copts"></div>
+    <div class="feedback" id="cfb"></div>
+    <div class="btn-row"><button class="btn btn-o" onclick="nextCompare()">Siguiente →</button></div>
+  </div>
+
+  <!-- ACTIVIDAD 3: QUIZ VISUAL -->
+  <div class="card">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--g600),var(--g400));"></div>
+    <div class="card-title"><span class="card-num" style="background:var(--g700);">3</span>Quiz visual  — ¿qué fracción muestra la figura?</div>
+    <div id="vqfig" style="display:flex;justify-content:center;margin:.6rem 0;"></div>
+    <div class="opts-grid" id="vqopts"></div>
+    <div class="feedback" id="vqfb"></div>
+    <div style="font-size:.8rem;color:var(--muted);margin-top:.55rem;font-weight:700;">Pregunta <span id="vqn">1</span>/5 · Aciertos: <span id="vqs" style="color:var(--g600);">0</span></div>
+  </div>
+</div><!-- /visual -->
+
+
+<!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+     MÓDULO LECTOR
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+<div class="section" id="sec-lector">
+  <div class="sec-header">
+    <div class="eyebrow">Módulo 4 · Área a reforzar</div>
+    <h2>Leer y escribir matemáticas </h2>
+    <p>Explora el glosario, completa procedimientos escritos y practica con enunciados detallados.</p>
+  </div>
+
+  <!-- TEORÍA LECTOR -->
+  <div class="card">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--o600),var(--o400));"></div>
+    <div class="card-title" style="color:var(--g700);">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Teoría — Procedimientos escritos y errores frecuentes
+    </div>
+
+    <!-- Procedure sum -->
+    <div style="background:var(--o50);border:2px solid var(--o200);border-radius:14px;padding:1rem;margin:.85rem 0;">
+      <div style="font-size:.85rem;font-weight:800;color:var(--o700);margin-bottom:.8rem;">Procedimiento: 5/6 − 1/4</div>
+      <ul class="steps-list">
+        <li><span class="step-n">1</span><span>Denominadores distintos: 6 y 4</span></li>
+        <li><span class="step-n">2</span><span>MCM(6,4) = <strong>12</strong></span></li>
+        <li><span class="step-n">3</span><span>5/6 → ×2 → <strong>10/12</strong></span></li>
+        <li><span class="step-n">4</span><span>1/4 → ×3 → <strong>3/12</strong></span></li>
+        <li><span class="step-n">5</span><span>10 − 3 = <strong>7/12</strong></span></li>
+        <li><span class="step-n ok">✓</span><span>Resultado: <strong>7/12</strong></span></li>
+      </ul>
+    </div>
+
+    <!-- Error section -->
+    <div style="font-size:.85rem;font-weight:800;color:var(--g800);margin:.9rem 0 .6rem;">⚠️ Errores frecuentes a evitar</div>
+    <div style="display:flex;flex-direction:column;gap:.5rem;">
+      <div style="display:flex;gap:.6rem;background:#FEE2E2;border-radius:10px;padding:.65rem .9rem;border:1.5px solid #FCA5A5;">
+        <span style="font-size:.9rem;flex-shrink:0;">✘</span>
+        <p style="font-size:.83rem;font-weight:700;color:#991B1B;">Sumar denominadores: 1/3 + 1/4 ≠ 2/7. Los denominadores NUNCA se suman.</p>
+      </div>
+      <div style="display:flex;gap:.6rem;background:#FEE2E2;border-radius:10px;padding:.65rem .9rem;border:1.5px solid #FCA5A5;">
+        <span style="font-size:.9rem;flex-shrink:0;">✘</span>
+        <p style="font-size:.83rem;font-weight:700;color:#991B1B;">No simplificar al final: 6/12 debe simplificarse a 1/2 dividiendo entre el MCD=6.</p>
+      </div>
+      <div style="display:flex;gap:.6rem;background:var(--g100);border-radius:10px;padding:.65rem .9rem;border:1.5px solid var(--g300);">
+        <span style="font-size:.9rem;flex-shrink:0;">✔</span>
+        <p style="font-size:.83rem;font-weight:700;color:var(--g700);">Siempre verifica si el resultado se puede simplificar dividiendo num. y den. por su MCD.</p>
+      </div>
+    </div>
+    <div class="tip" style="margin-top:.85rem;">
+      <span class="ico">✍️</span>
+      <p>Escribir el procedimiento completo en papel antes de seleccionar la respuesta reduce considerablemente los errores. ¡No omitas ningún paso!</p>
+    </div>
+  </div>
+
+  <!-- ACTIVIDAD 1: GLOSARIO -->
+  <div class="card">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--o500),var(--o300));"></div>
+    <div class="card-title"><span class="card-num" style="background:var(--o500);">1</span>Glosario matemático interactivo 📚</div>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:.85rem;font-weight:600;">Haz clic en cada término para ver su definición completa y un ejemplo.</p>
+    <div id="glos"></div>
+  </div>
+
+  <!-- ACTIVIDAD 2: COMPLETAR PROCEDIMIENTO -->
+  <div class="card orange-accent">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--o600),var(--g500));"></div>
+    <div class="card-title"><span class="card-num" style="background:var(--g700);">2</span>Completa el procedimiento 🔢</div>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:.85rem;font-weight:600;">Escribe los números que faltan en cada paso del procedimiento.</p>
+    <div id="procd"></div>
+    <div class="btn-row">
+      <button class="btn btn-o" onclick="checkProcedure()">Verificar ✓</button>
+      <button class="btn" onclick="nextProcedure()">Siguiente ejercicio →</button>
+    </div>
+    <div class="feedback" id="pfb"></div>
+  </div>
+
+  <!-- ACTIVIDAD 3: QUIZ LECTOR -->
+  <div class="card">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--g600),var(--o500));"></div>
+    <div class="card-title"><span class="card-num" style="background:var(--g800);">3</span>Quiz de lectura matemática 📝</div>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:.5rem;font-weight:600;">Lee el enunciado con atención, calcula en papel si es necesario y selecciona la opción correcta.</p>
+    <div id="lqtxt" style="background:var(--o50);border:2.5px solid var(--o200);border-radius:14px;padding:.95rem;font-size:.9rem;line-height:1.78;margin:.6rem 0;font-weight:700;color:var(--o700);"></div>
+    <div class="opts-grid" id="lqopts"></div>
+    <div class="feedback" id="lqfb"></div>
+    <div style="font-size:.8rem;color:var(--muted);margin-top:.55rem;font-weight:700;">Pregunta <span id="lqn">1</span>/5 · Aciertos: <span id="lqs" style="color:var(--g600);">0</span></div>
+  </div>
+</div><!-- /lector -->
+
+
+<!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+     QUIZ FINAL
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+<div class="section" id="sec-quiz">
+  <div class="sec-header">
+    <div class="eyebrow">Evaluación final · 20 preguntas</div>
+    <h2>Quiz Final de Fracciones 🏆</h2>
+    <p>Pon a prueba todo lo que aprendiste. 20 preguntas de selección múltiple que cubren todos los estilos VARK.</p>
+  </div>
+
+  <div class="score-panel" id="quiz-score-panel">
+    <div class="sp-item"><div class="sp-num" id="qpts">0</div><div class="sp-lbl">Puntos quiz</div></div>
+    <div class="sp-item"><div class="sp-num" id="qcorrect">0</div><div class="sp-lbl">Correctas</div></div>
+    <div class="sp-item"><div class="sp-num" id="qcurrent">0</div><div class="sp-lbl">Pregunta actual</div></div>
+    <div class="sp-item"><div class="sp-num" id="qpct">0%</div><div class="sp-lbl">Completado</div></div>
+  </div>
+
+  <div class="card" id="quiz-card">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--g500),var(--o400),var(--g500));"></div>
+    <div class="quiz-header">
+      <span class="quiz-progress" id="qprog">Pregunta 1 de 20</span>
+      <div class="quiz-bar-wrap"><div class="quiz-bar" id="qbar" style="width:5%;"></div></div>
+      <span style="font-size:.82rem;font-weight:800;color:var(--o500);" id="qtime">⏱ —</span>
+    </div>
+    <div id="qtxt" style="font-size:.95rem;font-weight:700;color:var(--g800);line-height:1.75;margin:.85rem 0;min-height:50px;"></div>
+    <div class="opts-grid" id="qopts"></div>
+    <div class="feedback" id="qfb"></div>
+    <div class="btn-row" style="margin-top:1rem;">
+      <button class="btn btn-g" id="qnext-btn" onclick="nextQuizQ()" style="display:none;">Siguiente pregunta →</button>
+    </div>
+  </div>
+
+  <!-- RESULT PANEL (hidden until done) -->
+  <div class="card" id="quiz-result" style="display:none;text-align:center;">
+    <div class="card-accent" style="background:linear-gradient(90deg,var(--g400),var(--o400));"></div>
+    <div style="font-size:3.5rem;margin:1rem 0;">🏆</div>
+    <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--g800);margin-bottom:.5rem;">¡Quiz completado!</div>
+    <div style="font-size:1.1rem;color:var(--muted);font-weight:600;margin-bottom:1.5rem;" id="result-msg"></div>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0;">
+      <div style="background:var(--g100);border:2px solid var(--g300);border-radius:14px;padding:1rem 1.5rem;text-align:center;">
+        <div style="font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--g700);font-weight:900;" id="res-score">0</div>
+        <div style="font-size:.8rem;color:var(--muted);font-weight:600;">Puntos totales</div>
+      </div>
+      <div style="background:var(--o50);border:2px solid var(--o200);border-radius:14px;padding:1rem 1.5rem;text-align:center;">
+        <div style="font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--o600);font-weight:900;" id="res-pct">0%</div>
+        <div style="font-size:.8rem;color:var(--muted);font-weight:600;">Porcentaje</div>
+      </div>
+      <div style="background:var(--s2);border:2px solid var(--g200);border-radius:14px;padding:1rem 1.5rem;text-align:center;">
+        <div style="font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--g700);font-weight:900;" id="res-correct">0/20</div>
+        <div style="font-size:.8rem;color:var(--muted);font-weight:600;">Correctas</div>
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-g" onclick="resetQuiz()">↺ Reintentar quiz</button>
+      <button class="btn btn-o" onclick="goMod('kinestesico')">🎮 Seguir practicando</button>
+    </div>
+  </div>
+  <div class="btn-row" style="justify-content:center;margin-top:1rem;">
+    <button class="btn btn-dk" onclick="startQuiz()" id="start-quiz-btn">▶ Comenzar quiz ahora</button>
+  </div>
+</div><!-- /quiz -->
+
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="foot-logo">Fracción<span>ARK</span></div>
+  <p>Plataforma educativa basada en el método VARK · Matemáticas · Grado 11°</p>
+  
+</footer>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+/* ── GLOBAL SCORE ── */
+var totalPts=0;
+function addPts(n){totalPts+=n;document.getElementById('pts-nav').textContent=totalPts;document.getElementById('pts-strip').textContent='⭐ '+totalPts+' pts';}
+
+/* ── MODULE NAVIGATION ── */
+function goMod(m){
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('on');});
+  document.querySelectorAll('.vark-tab,.nav-link').forEach(function(t){t.classList.remove('on','active');});
+  document.getElementById('sec-'+m).classList.add('on');
+  window.scrollTo({top:document.querySelector('.vark-strip').offsetTop-80,behavior:'smooth'});
+}
+function scrollHero(){window.scrollTo({top:0,behavior:'smooth'});}
+
+/* ── SVG HELPERS ── */
+function pSlice(cx,cy,r,s,e,f,st){var sm=s*Math.PI/180,em=e*Math.PI/180,x1=cx+r*Math.cos(sm),y1=cy+r*Math.sin(sm),x2=cx+r*Math.cos(em),y2=cy+r*Math.sin(em),lg=e-s>180?1:0;return'<path d="M'+cx+','+cy+' L'+x1+','+y1+' A'+r+','+r+' 0 '+lg+',1 '+x2+','+y2+' Z" fill="'+f+'" stroke="'+st+'" stroke-width="2.5"/>';}
+function makeCirc(n,d,col,lt,sz){sz=sz||78;var c=sz/2,r=c-4,s='<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'">';s+='<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="'+lt+'" stroke="'+col+'" stroke-width="2.5"/>';for(var i=0;i<d;i++){var a=-90+i*(360/d),b=a+(360/d);if(i<n)s+=pSlice(c,c,r,a,b,col,lt);s+='<line x1="'+c+'" y1="'+c+'" x2="'+(c+r*Math.cos(a*Math.PI/180))+'" y2="'+(c+r*Math.sin(a*Math.PI/180))+'" stroke="'+lt+'" stroke-width="2"/>';}return s+'</svg>';}
+function makeOpts(list,containerId,correctAns,fbId,scoreAmt,onCorrect){
+  var og=document.getElementById(containerId);og.innerHTML='';var picked=false;
+  list.forEach(function(o){var el=document.createElement('div');el.className='opt';el.textContent=o;el.onclick=function(){if(picked)return;picked=true;document.querySelectorAll('#'+containerId+' .opt').forEach(function(x){if(x.textContent===correctAns)x.classList.add('correct');else if(x===el&&x.textContent!==correctAns)x.classList.add('wrong');});var fb=document.getElementById(fbId);if(o===correctAns){fb.innerHTML='✔ ¡Correcto! +'+scoreAmt+' pts';fb.className='feedback ok show';addPts(scoreAmt);if(onCorrect)onCorrect();}else{fb.innerHTML='✘ La respuesta correcta es: <strong>'+correctAns+'</strong>';fb.className='feedback err show';}};og.appendChild(el);});}
+
+/* ══ KINESTÉSICO ══ */
+/* PIZZA */
+var pE=[];
+function buildPizza(){var s=+document.getElementById('pslices').value;document.getElementById('pslv').textContent=s;pE=new Array(s).fill(false);renderPizza();}
+function renderPizza(){
+  var s=+document.getElementById('pslices').value,e=pE.filter(Boolean).length,r=90;
+  var cols=['#F07030','#F49050','#3DA160','#2D8048','#6DC48B','#1F6132','#F8B888','#A8DFB8','#D45500','#A84200','#1A4D28','#FDE0C8'],svg='';
+  for(var i=0;i<s;i++){
+    var a=-90+i*(360/s),b=a+(360/s),m=(a+b)/2,am=a*Math.PI/180,bm=b*Math.PI/180,mm=m*Math.PI/180;
+    var x1=r*Math.cos(am),y1=r*Math.sin(am),x2=r*Math.cos(bm),y2=r*Math.sin(bm),lg=b-a>180?1:0;
+    var f=pE[i]?'#D1D5DB':cols[i%cols.length];
+    svg+='<path d="M0,0 L'+x1+','+y1+' A'+r+','+r+' 0 '+lg+',1 '+x2+','+y2+' Z" fill="'+f+'" stroke="#fff" stroke-width="3" onclick="eatSlice('+i+')" style="cursor:pointer;transition:opacity .2s;" opacity="'+(pE[i]?.35:1)+'"/>';
+    if(!pE[i])svg+='<text x="'+(r*.65)*Math.cos(mm)+'" y="'+(r*.65)*Math.sin(mm)+'" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#fff" font-weight="700" pointer-events="none">'+(i+1)+'</text>';
+  }
+  /* Centro grande con fracción clara */
+  var numStr=String(e), denStr=String(s);
+  var fw=Math.max(numStr.length,denStr.length)*9+12; /* ancho dinámico */
+  svg+='<circle cx="0" cy="0" r="36" fill="#0C2212" stroke="#3DA160" stroke-width="2.5"/>';
+  /* Sombra suave */
+  svg+='<circle cx="0" cy="0" r="34" fill="none" stroke="rgba(61,161,96,.3)" stroke-width="8"/>';
+  /* Numerador */
+  svg+='<text x="0" y="-7" text-anchor="middle" dominant-baseline="middle" font-family="\'Playfair Display\',Georgia,serif" font-size="18" font-weight="900" fill="#F07030">'+e+'</text>';
+  /* Línea divisoria */
+  svg+='<line x1="-'+Math.min(fw,28)+'" y1="2" x2="'+Math.min(fw,28)+'" y2="2" stroke="#6DC48B" stroke-width="2.5" stroke-linecap="round"/>';
+  /* Denominador */
+  svg+='<text x="0" y="16" text-anchor="middle" dominant-baseline="middle" font-family="\'Playfair Display\',Georgia,serif" font-size="18" font-weight="900" fill="#A8DFB8">'+s+'</text>';
+  document.getElementById('psvg').innerHTML=svg;
+  document.getElementById('pinfo').textContent='🍕 Porciones: '+s+' · Comidas: '+e+' · Fracción: '+e+'/'+s;
+}
+function eatSlice(i){pE[i]=!pE[i];renderPizza();addPts(2);}
+buildPizza();
+
+/* ORDER */
+var oSets=[[{n:1,d:4},{n:1,d:2},{n:3,d:4},{n:1,d:3}],[{n:2,d:3},{n:1,d:6},{n:5,d:6},{n:1,d:2}],[{n:3,d:8},{n:1,d:2},{n:3,d:4},{n:1,d:4}],[{n:2,d:5},{n:3,d:10},{n:7,d:10},{n:1,d:2}]],oi=0,dsrc=null;
+function loadOrder(){var set=oSets[oi%oSets.length],sh=set.slice().sort(function(){return Math.random()-.5;}),src=document.getElementById('srcz'),tgt=document.getElementById('tgtz');src.innerHTML='';tgt.innerHTML='';sh.forEach(function(f){var el=document.createElement('div');el.className='dchip';el.textContent=f.n+'/'+f.d;el.dataset.v=f.n/f.d;el.draggable=true;el.addEventListener('dragstart',function(e){dsrc=el;e.dataTransfer.effectAllowed='move';});src.appendChild(el);});[src,tgt].forEach(function(z){z.addEventListener('dragover',function(e){e.preventDefault();});z.addEventListener('drop',function(e){e.preventDefault();if(dsrc)z.appendChild(dsrc);});});document.getElementById('ordfb').className='feedback';}
+function checkOrder(){var its=document.getElementById('tgtz').querySelectorAll('.dchip');if(its.length<2){var fb=document.getElementById('ordfb');fb.innerHTML='⚠️ Arrastra al menos 2 fracciones al área naranja.';fb.className='feedback err show';return;}var vs=Array.from(its).map(function(i){return+i.dataset.v;}),sv=vs.slice().sort(function(a,b){return a-b;}),ok=vs.every(function(v,i){return Math.abs(v-sv[i])<.001;});var fb=document.getElementById('ordfb');if(ok){fb.innerHTML='🏆 ¡Perfecto! Orden correcto de menor a mayor · +15 pts';fb.className='feedback ok show';addPts(15);}else{var c=Array.from(its).slice().sort(function(a,b){return+a.dataset.v-+b.dataset.v;}).map(function(i){return i.textContent;}).join(' < ');fb.innerHTML='✘ El orden correcto es: '+c;fb.className='feedback err show';}}
+function resetOrder(){oi++;loadOrder();}
+loadOrder();
+
+/* RETO */
+var rQs=[{q:'1/2 + 1/3',o:['5/6','2/5','2/6','3/5'],c:'5/6'},{q:'3/4 − 1/4',o:['2/4','1/2','2/8','1/4'],c:'1/2'},{q:'2/3 × 3/4',o:['1/2','5/7','6/12','1/3'],c:'1/2'},{q:'3/4 ÷ 3/8',o:['2','9/32','1/2','6/4'],c:'2'},{q:'5/6 − 1/3',o:['1/2','4/3','4/6','1/6'],c:'1/2'}],ri=0,rs=0,rp=false,rT=null,rt=90,rR=false;
+function startReto(){if(rR)return;rR=true;ri=0;rs=0;rt=90;document.getElementById('rbtn').textContent='⏱ En progreso...';document.getElementById('rsc').textContent='0';loadRetoQ();rT=setInterval(function(){rt--;document.getElementById('tdisp').textContent=rt+'s';document.getElementById('tbar').style.width=(rt/90*100)+'%';document.getElementById('tbar').style.background=rt<20?'#DC2626':rt<45?'#D97706':'#3DA160';if(rt<=0){clearInterval(rT);endReto();}},1000);}
+function loadRetoQ(){rp=false;if(ri>=rQs.length){clearInterval(rT);endReto();return;}var q=rQs[ri];document.getElementById('rq').textContent=q.q+' = ?';var og=document.getElementById('ropts');og.innerHTML='';q.o.forEach(function(o){var el=document.createElement('div');el.className='opt';el.onclick=function(){if(rp||!rR)return;rp=true;document.querySelectorAll('#ropts .opt').forEach(function(x){if(x.textContent===q.c)x.classList.add('correct');else if(x===el&&x.textContent!==q.c)x.classList.add('wrong');});var fb=document.getElementById('rfb');if(o===q.c){rs++;document.getElementById('rsc').textContent=rs;fb.innerHTML='✔ ¡Correcto! +10 pts';fb.className='feedback ok show';addPts(10);}else{fb.innerHTML='✘ Era: '+q.c;fb.className='feedback err show';}setTimeout(function(){ri++;loadRetoQ();document.getElementById('rfb').className='feedback';},900);};el.textContent=o;og.appendChild(el);});document.getElementById('rfb').className='feedback';}
+function endReto(){rR=false;clearInterval(rT);document.getElementById('rq').textContent='🏆 Reto terminado · '+rs+'/'+rQs.length+' correctas';document.getElementById('ropts').innerHTML='';document.getElementById('tbar').style.width='0%';document.getElementById('rbtn').textContent='▶ ¡Nuevo reto!';ri=0;}
+
+/* ══ AUDITIVO ══ */
+var spData=[{t:'María tiene tres cuartos de litro de jugo. Bebe un medio litro. ¿Cuánto le queda?',o:['1/4','1/2','1/3','3/8'],c:'1/4'},{t:'Un tanque tiene dos tercios lleno. Se agrega un sexto más. ¿Cuánto hay en total?',o:['5/6','3/6','2/3','1/2'],c:'5/6'},{t:'Pedro recorrió cuatro quintos de una pista. ¿Qué fracción le falta por recorrer?',o:['1/5','2/5','1/4','3/5'],c:'1/5'},{t:'Ana comió tres octavos el lunes y dos octavos el martes. ¿Cuánto comió en total?',o:['5/8','5/16','1/2','6/8'],c:'5/8'},{t:'Si tienes siete décimos y gastas tres décimos, ¿cuánto te queda?',o:['4/10','3/10','1/2','4/5'],c:'4/10'}],spi=0;
+function loadSpeech(){var q=spData[spi];document.getElementById('spn').textContent=spi+1;document.getElementById('spbox').textContent=q.t;makeOpts(q.o,'spopts',q.c,'spfb',10);}
+function speakProblem(){var q=spData[spi];if('speechSynthesis' in window){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(q.t);u.lang='es-ES';u.rate=0.9;speechSynthesis.speak(u);}else alert('Tu navegador no soporta síntesis de voz.');}
+function nextSpeech(){spi=(spi+1)%spData.length;loadSpeech();document.getElementById('spfb').className='feedback';}
+loadSpeech();
+
+var kData=[{t:'📌 Problema: 1/4 + 1/3 = ?'},{t:'Paso 1 — Denominadores distintos: 4 y 3.'},{t:'Paso 2 — MCM(4,3) = 12. Ese es el nuevo denominador.'},{t:'Paso 3 — 1/4 → multiplica ×3 → 3/12.'},{t:'Paso 4 — 1/3 → multiplica ×4 → 4/12.'},{t:'Paso 5 — Suma numeradores: 3 + 4 = 7.'},{t:'✔ Resultado: 1/4 + 1/3 = 7/12'}],ki=-1;
+function renderKaraoke(){document.getElementById('ksteps').innerHTML=kData.map(function(s,i){return'<div class="k-step'+(i===ki?' on':'')+'">'+s.t+'</div>';}).join('');}
+function karaokeNext(){ki=Math.min(ki+1,kData.length-1);renderKaraoke();if('speechSynthesis' in window){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(kData[ki].t.replace(/[📌✔]/g,''));u.lang='es-ES';u.rate=0.88;speechSynthesis.speak(u);}}
+function karaokeReset(){ki=-1;renderKaraoke();}
+renderKaraoke();
+
+var dFracs=[{n:3,d:4,tx:'tres cuartos'},{n:1,d:2,tx:'un medio'},{n:2,d:3,tx:'dos tercios'},{n:5,d:8,tx:'cinco octavos'},{n:1,d:3,tx:'un tercio'},{n:7,d:10,tx:'siete décimos'}],di=0;
+function speakDictado(){var f=dFracs[di];if('speechSynthesis' in window){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance('La fracción es '+f.tx);u.lang='es-ES';u.rate=0.82;speechSynthesis.speak(u);}else alert('Tu navegador no soporta síntesis de voz.');}
+function checkDictado(){var f=dFracs[di],v=document.getElementById('dictin').value.trim(),fb=document.getElementById('dictfb');if(v===f.n+'/'+f.d){fb.innerHTML='✔ ¡Correcto! '+f.tx+' = '+f.n+'/'+f.d+' · +10 pts';fb.className='feedback ok show';addPts(10);di=(di+1)%dFracs.length;document.getElementById('dictn').textContent=di+1;document.getElementById('dictin').value='';}else{fb.innerHTML='✘ Intenta de nuevo. Formato: numerador/denominador';fb.className='feedback err show';}}
+
+/* ══ VISUAL ══ */
+function updateVisual(){var n=+document.getElementById('vnum').value,d=+document.getElementById('vden').value;if(n>d)n=d;document.getElementById('vnum').value=n;document.getElementById('vnum-v').textContent=n;document.getElementById('vden-v').textContent=d;document.getElementById('vdisp').textContent=n+'/'+d;var row=document.getElementById('vsvgs'),fl=Math.floor(n/d),rm=n%d,h='';for(var i=0;i<fl;i++)h+='<div class="frac-wrap">'+makeCirc(d,d,'#3DA160','#A8DFB8')+'<span class="frac-lbl">1 entero</span></div>';if(rm>0)h+='<div class="frac-wrap">'+makeCirc(rm,d,'#3DA160','#A8DFB8')+'<span class="frac-lbl">'+rm+'/'+d+'</span></div>';if(!h)h='<div class="frac-wrap">'+makeCirc(0,d,'#3DA160','#A8DFB8')+'<span class="frac-lbl">0/'+d+'</span></div>';row.innerHTML=h;}
+updateVisual();
+
+var compQs=[{a:[1,3],b:[2,5]},{a:[3,4],b:[5,8]},{a:[2,6],b:[1,3]},{a:[5,6],b:[7,9]},{a:[3,8],b:[1,2]},{a:[4,5],b:[3,4]}],ci=0,cp=false;
+function loadCompare(){cp=false;var q=compQs[ci%compQs.length],na=q.a[0],da=q.a[1],nb=q.b[0],db=q.b[1];document.getElementById('cdisp').innerHTML='<div class="frac-wrap">'+makeCirc(na,da,'#3DA160','#A8DFB8',90)+'<span class="frac-lbl" style="font-family:\'Playfair Display\',serif;font-size:1rem;font-weight:700;color:#1F6132;">'+na+'/'+da+'</span></div><span style="font-size:2rem;font-weight:800;color:#B8D9C3;align-self:center;">VS</span><div class="frac-wrap">'+makeCirc(nb,db,'#F07030','#FDE0C8',90)+'<span class="frac-lbl" style="font-family:\'Playfair Display\',serif;font-size:1rem;font-weight:700;color:#A84200;">'+nb+'/'+db+'</span></div>';var av=na/da,bv=nb/db,cor=av>bv?na+'/'+da:(bv>av?nb+'/'+db:'Son iguales'),og=document.getElementById('copts');og.innerHTML='';document.getElementById('cfb').className='feedback';[na+'/'+da,nb+'/'+db,'Son iguales','No se puede saber'].forEach(function(o){var el=document.createElement('div');el.className='opt';el.textContent=o;el.onclick=function(){if(cp)return;cp=true;document.querySelectorAll('#copts .opt').forEach(function(x){if(x.textContent===cor)x.classList.add('correct');else if(x===el&&x.textContent!==cor)x.classList.add('wrong');});var fb=document.getElementById('cfb');if(o===cor){fb.innerHTML='✔ ¡Correcto! '+cor+' es la mayor. +10 pts';fb.className='feedback ok show';addPts(10);}else{fb.innerHTML='✘ La mayor es '+cor+'. Convierte al mismo denominador para comparar.';fb.className='feedback err show';}};og.appendChild(el);});}
+function nextCompare(){ci++;loadCompare();}
+loadCompare();
+
+var vqData=[{n:2,d:4,opts:['2/4','1/2','3/4','1/4'],c:'2/4'},{n:3,d:6,opts:['1/3','3/6','2/3','1/2'],c:'3/6'},{n:1,d:3,opts:['2/3','1/4','1/3','3/4'],c:'1/3'},{n:5,d:8,opts:['3/8','5/8','7/8','5/6'],c:'5/8'},{n:2,d:5,opts:['2/5','3/5','2/3','1/5'],c:'2/5'}],vqi=0,vqs_=0,vqp=false;
+function loadVQ(){vqp=false;var q=vqData[vqi];document.getElementById('vqn').textContent=vqi+1;document.getElementById('vqs').textContent=vqs_;document.getElementById('vqfig').innerHTML='<div class="frac-wrap">'+makeCirc(q.n,q.d,'#3DA160','#A8DFB8',105)+'<span class="frac-lbl" style="font-weight:700;">¿Qué fracción muestra la figura?</span></div>';var og=document.getElementById('vqopts');og.innerHTML='';document.getElementById('vqfb').className='feedback';q.opts.forEach(function(o){var el=document.createElement('div');el.className='opt';el.textContent=o;el.onclick=function(){if(vqp)return;vqp=true;document.querySelectorAll('#vqopts .opt').forEach(function(x){if(x.textContent===q.c)x.classList.add('correct');else if(x===el&&x.textContent!==q.c)x.classList.add('wrong');});var fb=document.getElementById('vqfb');if(o===q.c){fb.innerHTML='✔ ¡Excelente! La figura muestra '+q.c+' · +10 pts';fb.className='feedback ok show';vqs_++;addPts(10);}else{fb.innerHTML='✘ Son '+q.n+' partes de '+q.d+' = '+q.c;fb.className='feedback err show';}setTimeout(function(){if(vqi<vqData.length-1){vqi++;loadVQ();}else{document.getElementById('vqfb').innerHTML='🏆 Quiz visual completado: '+vqs_+'/'+vqData.length;document.getElementById('vqfb').className='feedback ok show';}},1400);};og.appendChild(el);});}
+loadVQ();
+
+/* ══ LECTOR ══ */
+var glosData=[{t:'📐 Fracción',d:'Representación de una parte de un todo dividido en partes iguales. Se escribe a/b.',ex:'3/4 = 3 partes de 4 iguales totales'},{t:'⬆️ Numerador',d:'El número de arriba de la línea. Indica cuántas partes se consideran.',ex:'En 5/8 → numerador = 5'},{t:'⬇️ Denominador',d:'El número de abajo. Indica cuántas partes iguales tiene el todo.',ex:'En 5/8 → denominador = 8'},{t:'✔ Fracción propia',d:'Numerador menor que denominador. Valor siempre menor que 1.',ex:'2/5 · 3/7 · 9/11'},{t:'🔁 Fracción impropia',d:'Numerador mayor o igual al denominador. Valor mayor o igual a 1.',ex:'7/4 = 1¾ · 5/3 = 1⅔'},{t:'🔗 Fracciones equivalentes',d:'Representan la misma cantidad. Se obtienen multiplicando/dividiendo por el mismo número.',ex:'1/2 = 2/4 = 3/6 = 4/8'},{t:'🧮 MCM',d:'Mínimo común múltiplo de los denominadores. Nuevo denominador para sumar o restar.',ex:'MCM(3,4) = 12 · MCM(6,9) = 18'},{t:'✂️ Simplificar',d:'Dividir num. y den. por su MCD hasta fracción irreducible.',ex:'12/18 ÷ MCD=6 = 2/3'},{t:'🔄 Inverso multiplicativo',d:'El inverso de a/b es b/a. a/b × b/a = 1. Usado para dividir fracciones.',ex:'Inverso de 3/4 es 4/3'}];
+function buildGlossary(){document.getElementById('glos').innerHTML=glosData.map(function(g,i){return'<div class="glos-item"><div class="glos-term" onclick="toggleGlos('+i+')"><span>'+g.t+'</span><span class="glos-arr" id="ga'+i+'">▾</span></div><div class="glos-def" id="gd'+i+'">'+g.d+'<div class="glos-ex">Ej: '+g.ex+'</div></div></div>';}).join('');}
+function toggleGlos(i){var el=document.getElementById('gd'+i),ar=document.getElementById('ga'+i),op=el.classList.toggle('on');ar.style.transform=op?'rotate(180deg)':'';}
+buildGlossary();
+
+var procs=[{h:'Suma: <strong style="color:var(--o600);font-size:1.05rem;">1/3 + 1/4</strong><br><br>Paso 1 — MCM(3,4) = <input class="blank" id="b0" placeholder="?"><br>Paso 2 — 1/3: mult. ×<input class="blank" id="b1" placeholder="?"> = <input class="blank" id="b2" placeholder="?"> /12<br>Paso 3 — 1/4: mult. ×<input class="blank" id="b3" placeholder="?"> = <input class="blank" id="b4" placeholder="?"> /12<br>Paso 4 — Suma: <input class="blank" id="b5" placeholder="?"> + 3 = <input class="blank" id="b6" placeholder="?"> /12',a:{b0:'12',b1:'4',b2:'4',b3:'3',b4:'3',b5:'4',b6:'7'}},{h:'Suma: <strong style="color:var(--o600);font-size:1.05rem;">2/5 + 1/3</strong><br><br>Paso 1 — MCM(5,3) = <input class="blank" id="b0" placeholder="?"><br>Paso 2 — 2/5: mult. ×<input class="blank" id="b1" placeholder="?"> = <input class="blank" id="b2" placeholder="?"> /15<br>Paso 3 — 1/3: mult. ×<input class="blank" id="b3" placeholder="?"> = <input class="blank" id="b4" placeholder="?"> /15<br>Paso 4 — Suma: <input class="blank" id="b5" placeholder="?"> + 5 = <input class="blank" id="b6" placeholder="?"> /15',a:{b0:'15',b1:'3',b2:'6',b3:'5',b4:'5',b5:'6',b6:'11'}},{h:'Resta: <strong style="color:var(--o600);font-size:1.05rem;">5/6 − 1/4</strong><br><br>Paso 1 — MCM(6,4) = <input class="blank" id="b0" placeholder="?"><br>Paso 2 — 5/6: mult. ×<input class="blank" id="b1" placeholder="?"> = <input class="blank" id="b2" placeholder="?"> /12<br>Paso 3 — 1/4: mult. ×<input class="blank" id="b3" placeholder="?"> = <input class="blank" id="b4" placeholder="?"> /12<br>Paso 4 — Resta: <input class="blank" id="b5" placeholder="?"> − 3 = <input class="blank" id="b6" placeholder="?"> /12',a:{b0:'12',b1:'2',b2:'10',b3:'3',b4:'3',b5:'10',b6:'7'}}],pi=0;
+function loadProc(){document.getElementById('procd').innerHTML='<div style="background:var(--o50);padding:1rem;border-radius:12px;border:2px solid var(--o200);line-height:2.8;font-size:.92rem;font-weight:600;">'+procs[pi].h+'</div>';document.getElementById('pfb').className='feedback';}
+function checkProcedure(){var a=procs[pi].a,ok=true;Object.keys(a).forEach(function(id){var el=document.getElementById(id);if(!el)return;if(el.value.trim()===a[id]){el.classList.remove('err');el.classList.add('ok');}else{el.classList.remove('ok');el.classList.add('err');ok=false;}});var fb=document.getElementById('pfb');if(ok){fb.innerHTML='🏆 ¡Procedimiento completamente correcto! +15 pts';fb.className='feedback ok show';addPts(15);}else{fb.innerHTML='✘ Revisa los campos en rojo. Recuerda: primero calcula el MCM.';fb.className='feedback err show';}}
+function nextProcedure(){pi=(pi+1)%procs.length;loadProc();}
+loadProc();
+
+var lqData=[{t:'Carlos tiene una cuerda de 12 metros. Corta 3/4 para un proyecto y 1/6 del total para otro. ¿Qué fracción total cortó?',o:['11/12','5/6','3/4','7/12'],c:'11/12'},{t:'Ana lee 2/5 de un libro el lunes y 1/4 el martes. ¿Qué fracción del libro le queda sin leer?',o:['7/20','13/20','3/20','9/20'],c:'7/20'},{t:'Una receta pide 3/4 de taza de azúcar para 4 porciones. ¿Cuántas tazas para 8 porciones?',o:['3/2','6/4','1 y 1/2','Todas correctas'],c:'Todas correctas'},{t:'¿Cuánto es (5/6) ÷ (5/12)? Pista: dividir = multiplicar por el inverso.',o:['2','25/72','5/72','1/2'],c:'2'},{t:'La expresión (6x² − 9x) / (3x) simplificada para x ≠ 0 es:',o:['2x − 3','3(2x−3)/3','2x − 3 (para x≠0)','A y C son equivalentes'],c:'A y C son equivalentes'}],lqi=0,lqs=0,lqp=false;
+function loadLQ(){lqp=false;var q=lqData[lqi];document.getElementById('lqn').textContent=lqi+1;document.getElementById('lqs').textContent=lqs;document.getElementById('lqtxt').textContent=q.t;var og=document.getElementById('lqopts');og.innerHTML='';document.getElementById('lqfb').className='feedback';q.o.forEach(function(o){var el=document.createElement('div');el.className='opt';el.textContent=o;el.onclick=function(){if(lqp)return;lqp=true;document.querySelectorAll('#lqopts .opt').forEach(function(x){if(x.textContent===q.c)x.classList.add('correct');else if(x===el&&x.textContent!==q.c)x.classList.add('wrong');});var fb=document.getElementById('lqfb');if(o===q.c){fb.innerHTML='✔ ¡Correcto! +10 pts';fb.className='feedback ok show';lqs++;addPts(10);}else{fb.innerHTML='✘ La respuesta es: '+q.c;fb.className='feedback err show';}setTimeout(function(){if(lqi<lqData.length-1){lqi++;loadLQ();}else{document.getElementById('lqfb').innerHTML='🏆 Quiz completado: '+lqs+'/'+lqData.length;document.getElementById('lqfb').className='feedback ok show';}},1400);};og.appendChild(el);});}
+loadLQ();
+
+/* ══ QUIZ FINAL (20 preguntas) ══ */
+var quizAll=[
+  {t:'¿Cuál es el resultado de 2/7 + 3/7?',o:['5/14','6/7','5/7','1/7'],c:'5/7'},
+  {t:'¿Cuál fracción es equivalente a 4/6?',o:['2/3','3/4','6/9 solo','2/3 y 6/9'],c:'2/3 y 6/9'},
+  {t:'Simplifica: (3/4) ÷ (9/8)',o:['2/3','27/32','4/3','1/3'],c:'2/3'},
+  {t:'Suma: (5/12) + (7/18) en mínima expresión:',o:['12/30','29/36','43/36','2/5'],c:'29/36'},
+  {t:'Un tanque lleno: 240 L. Está al 3/8 de capacidad. ¿Cuántos litros tiene?',o:['80 L','90 L','60 L','120 L'],c:'90 L'},
+  {t:'Una fracción multiplicada por su inverso multiplicativo siempre da:',o:['0','La misma fracción','1','Una fracción negativa'],c:'1'},
+  {t:'(a/b) ÷ (c/d) es igual a:',o:['(a·c)/(b·d)','(a·d)/(b·c)','(a+d)/(b+c)','(a·b)/(c·d)'],c:'(a·d)/(b·c)'},
+  {t:'Ordena de menor a mayor: 5/6, 7/9, 3/4',o:['3/4 < 7/9 < 5/6','7/9 < 3/4 < 5/6','3/4 < 5/6 < 7/9','5/6 < 7/9 < 3/4'],c:'3/4 < 7/9 < 5/6'},
+  {t:'Una estudiante leyó 2/5 el lunes y 1/3 el martes. ¿Qué fracción falta?',o:['4/15','3/8','11/15','1/5'],c:'4/15'},
+  {t:'Simplifica: (6x² – 9x) / (3x)',o:['2x – 3','3x – 3','2x + 3','6x – 9'],c:'2x – 3'},
+  {t:'Una barra dividida en 8 partes, 6 sombreadas. Fracción en mínima expresión:',o:['6/8','3/4','2/3','4/5'],c:'3/4'},
+  {t:'Tres vasos: A=2/3, B=5/8, C=7/12. ¿Cuál tiene más agua?',o:['Vaso A (2/3)','Vaso B (5/8)','Vaso C (7/12)','Todos igual'],c:'Vaso A (2/3)'},
+  {t:'8 metros de tela. Piezas de 2/3 m cada una. ¿Cuántas piezas?',o:['16','12','6','10'],c:'12'},
+  {t:'Tienes 3/4 de torta y regalas 1/3 de lo que tienes. ¿Qué fracción regalaste del total?',o:['1/4','1/3','1/2','3/12'],c:'1/4'},
+  {t:'Luisa corrió 4/5 de una pista y Diego 7/10. ¿Quién corrió más?',o:['Luisa (4/5)','Diego (7/10)','Corrieron igual','No se sabe'],c:'Luisa (4/5)'},
+  {t:'Convierte el número mixto 3 5/8 a fracción impropia:',o:['29/8','23/8','24/8','19/8'],c:'29/8'},
+  {t:'Resuelve: (3/7) + (2/5) – (1/35)',o:['23/35','3/5','30/35','24/35'],c:'24/35'},
+  {t:'Expresa 0,875 como fracción irreducible:',o:['7/8','87/100','8/9','6/7'],c:'7/8'},
+  {t:'¿Cuál es el MCM de 5/6, 7/9 y 4/15?',o:['30','45','90','18'],c:'90'},
+  {t:'Para dividir fracciones, debes multiplicar por ________ de la segunda fracción:',o:['El cuadrado','El inverso multiplicativo','El denominador','La suma inversa'],c:'El inverso multiplicativo'},
+],qqi=0,qqc=0,qqpts=0,qqActive=false;
+
+function startQuiz(){
+  qqActive=true;qqi=0;qqc=0;qqpts=0;
+  document.getElementById('start-quiz-btn').style.display='none';
+  document.getElementById('quiz-card').style.display='block';
+  document.getElementById('quiz-result').style.display='none';
+  loadQuizQ();
+}
+function loadQuizQ(){
+  if(qqi>=quizAll.length){endQuiz();return;}
+  var q=quizAll[qqi];
+  document.getElementById('qcurrent').textContent=qqi+1;
+  document.getElementById('qprog').textContent='Pregunta '+(qqi+1)+' de '+quizAll.length;
+  document.getElementById('qbar').style.width=((qqi+1)/quizAll.length*100)+'%';
+  document.getElementById('qtxt').textContent=q.t;
+  document.getElementById('qnext-btn').style.display='none';
+  document.getElementById('qfb').className='feedback';
+  var og=document.getElementById('qopts');og.innerHTML='';var picked=false;
+  q.o.forEach(function(o){
+    var el=document.createElement('div');el.className='opt';el.textContent=o;
+    el.onclick=function(){
+      if(picked)return;picked=true;
+      document.querySelectorAll('#qopts .opt').forEach(function(x){if(x.textContent===q.c)x.classList.add('correct');else if(x===el&&x.textContent!==q.c)x.classList.add('wrong');});
+      var fb=document.getElementById('qfb');
+      if(o===q.c){qqc++;qqpts+=10;addPts(10);document.getElementById('qcorrect').textContent=qqc;document.getElementById('qpts').textContent=qqpts;fb.innerHTML='✔ ¡Correcto! +10 pts';fb.className='feedback ok show';}
+      else{fb.innerHTML='✘ Correcta: <strong>'+q.c+'</strong>';fb.className='feedback err show';}
+      document.getElementById('qpct').textContent=Math.round((qqi+1)/quizAll.length*100)+'%';
+      document.getElementById('qnext-btn').style.display='inline-flex';
+    };og.appendChild(el);
+  });
+}
+function nextQuizQ(){qqi++;loadQuizQ();}
+function endQuiz(){
+  qqActive=false;
+  document.getElementById('quiz-card').style.display='none';
+  document.getElementById('quiz-result').style.display='block';
+  var pct=Math.round(qqc/quizAll.length*100);
+  document.getElementById('res-score').textContent=qqpts;
+  document.getElementById('res-pct').textContent=pct+'%';
+  document.getElementById('res-correct').textContent=qqc+'/'+quizAll.length;
+  var msg=pct>=80?'¡Excelente dominio de las fracciones! 🎉':pct>=60?'¡Buen trabajo! Sigue practicando los módulos. 💪':pct>=40?'Vas bien, pero hay temas que reforzar. Revisa la teoría. 📖':'Necesitas practicar más. ¡Empieza por el módulo Kinestésico! 🎮';
+  document.getElementById('result-msg').textContent=msg;
+}
+function resetQuiz(){document.getElementById('quiz-result').style.display='none';document.getElementById('quiz-card').style.display='block';startQuiz();}
+</script>
+</body>
+</html>
